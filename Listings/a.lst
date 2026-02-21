@@ -1,0 +1,184 @@
+C51 COMPILER V9.60.7.0   A                                                                 02/14/2026 19:28:34 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE A
+OBJECT MODULE PLACED IN .\Objects\a.obj
+COMPILER INVOKED BY: E:\STC_MCU\Keil_C51\C51\BIN\C51.EXE a.c OPTIMIZE(8,SPEED) PRINT(.\Listings\a.lst) TABS(2) OBJECT(.\
+                    -Objects\a.obj)
+
+line level    source
+
+   1          #include "stc8h.h"
+   2          #include "intrins.h"
+   3          
+   4          // Define pins for two buttons
+   5          sbit KEY_OPEN  = P3^2;  // Button 1: Open Seat (Mapped to INT0, Pin 13)
+   6          sbit KEY_FLUSH = P3^3;  // Button 2: Flush (Mapped to INT1, Pin 14)
+   7          
+   8          // --- Data Array 1: Open Seat ---
+   9          unsigned int code ir_data_open[75] = {
+  10              650, 650, 650, 700, 600, 700, 650, 650, 
+  11              4000, 1350,                             
+  12              650, 750, 650, 700, 650, 750, 650, 750, 
+  13              650, 700, 650, 750, 650, 700, 650, 700, 
+  14              650, 750, 600, 750, 650, 750, 600, 750, 
+  15              1300, 1350, 1300, 1350,                  
+  16              650, 750, 
+  17              1250, 1350, 
+  18              650, 750, 650, 700, 650, 750, 650, 700, 
+  19              650, 750, 650, 750, 600, 750, 650, 700, 
+  20              1300, 1350, 1300, 1350, 
+  21              650, 750, 
+  22              1250, 1400, 
+  23              650, 700, 650, 750, 650, 700, 650, 650, 
+  24              650                                     
+  25          };
+  26          
+  27          // --- Data Array 2: Flush (Extracted from 3rd raw data) ---
+  28          unsigned int code ir_data_flush[75] = {
+  29              650, 650, 650, 700, 600, 700, 650, 650,
+  30              4000, 1350,
+  31              650, 750, 650, 700, 650, 750, 650, 750,
+  32              650, 700, 650, 750, 650, 700, 650, 700,
+  33              650, 750, 600, 750, 600, 800, 600, 800,
+  34              1250, 1350,
+  35              650, 750,
+  36              1250, 1400, 1250, 1400,
+  37              600, 750, 650, 700, 650, 750, 650, 700,
+  38              650, 750, 650, 750, 600, 750, 650, 700,
+  39              1300, 1350,
+  40              650, 750,
+  41              1250, 1400, 1250, 1400,
+  42              650, 700, 650, 750, 650, 700, 650, 650,
+  43              650
+  44          };
+  45          
+  46          // Accurate microsecond delay (@24.000MHz)
+  47          void Delay_us(unsigned int us) {
+  48   1          unsigned char i;
+  49   1          while(us--) {
+  50   2              _nop_();
+  51   2              _nop_();
+  52   2              i = 4;
+  53   2              while (--i);
+  54   2          }
+C51 COMPILER V9.60.7.0   A                                                                 02/14/2026 19:28:34 PAGE 2   
+
+  55   1      }
+  56          
+  57          // Millisecond delay for debounce
+  58          void Delay_ms(unsigned int ms) {
+  59   1          while(ms--) Delay_us(1000);
+  60   1      }
+  61          
+  62          // Initialize 38kHz Hardware PWM
+  63          void PWM_Init() {
+  64   1          P_SW2 |= 0x80;         
+  65   1          P1M1 &= ~0x02;
+  66   1          P1M0 |=  0x02;
+  67   1      
+  68   1          PWMA_PS = 0x00;        
+  69   1          PWMA_CCER1 = 0x00;     
+  70   1          PWMA_CCMR1 = 0x68;     
+  71   1          PWMA_CCER1 = 0x04;     
+  72   1          
+  73   1          PWMA_ARRH = (unsigned char)(631 >> 8);
+  74   1          PWMA_ARRL = (unsigned char)631;
+  75   1          PWMA_CCR1H = (unsigned char)(210 >> 8);
+  76   1          PWMA_CCR1L = (unsigned char)210;
+  77   1          
+  78   1          PWMA_ENO = 0x02;       
+  79   1          PWMA_BKR = 0x00;       
+  80   1          PWMA_CR1 |= 0x01;      
+  81   1      }
+  82          
+  83          // Universal IR Sender Function (Accepts array pointer and length)
+  84          void Send_IR_Raw(unsigned int code *ir_data, unsigned int len) {
+  85   1          unsigned int i;
+  86   1          for (i = 0; i < len; i++) {
+  87   2              if (i % 2 == 0) {
+  88   3                  PWMA_BKR = 0x80;  // Turn ON 38kHz Carrier
+  89   3                  Delay_us(ir_data[i]);
+  90   3              } else {
+  91   3                  PWMA_BKR = 0x00;  // Turn OFF Carrier
+  92   3                  Delay_us(ir_data[i]);
+  93   3              }
+  94   2          }
+  95   1          PWMA_BKR = 0x00; // Final safety lock
+  96   1      }
+  97          
+  98          void main() {
+  99   1          EA = 0; 
+ 100   1          
+ 101   1          // Configure BOTH P3.2 and P3.3 as pull-up inputs (0x0C = 0000 1100 in binary)
+ 102   1          P3M1 &= ~0x0C; 
+ 103   1          P3M0 &= ~0x0C;
+ 104   1      
+ 105   1          PWM_Init(); 
+ 106   1      
+ 107   1          // Enable External Interrupt 0 (Open Button)
+ 108   1          IT0 = 1; 
+ 109   1          EX0 = 1; 
+ 110   1      
+ 111   1          // Enable External Interrupt 1 (Flush Button)
+ 112   1          IT1 = 1; 
+ 113   1          EX1 = 1; 
+ 114   1      
+ 115   1          EA = 1;  // Enable global interrupts
+ 116   1      
+C51 COMPILER V9.60.7.0   A                                                                 02/14/2026 19:28:34 PAGE 3   
+
+ 117   1          while(1) {
+ 118   2              // --- Action 1: Open Button Pressed ---
+ 119   2              if (KEY_OPEN == 0) {
+ 120   3                  EX0 = 0; EX1 = 0; // Disable both interrupts during action
+ 121   3                  Delay_ms(20); 
+ 122   3                  if (KEY_OPEN == 0) {
+ 123   4                      Send_IR_Raw(ir_data_open, 75); // Send OPEN array
+ 124   4                      while(KEY_OPEN == 0); 
+ 125   4                      Delay_ms(20); 
+ 126   4                  }
+ 127   3                  IE0 = 0; IE1 = 0; // Clear flags
+ 128   3                  EX0 = 1; EX1 = 1; // Re-enable interrupts
+ 129   3              }
+ 130   2              
+ 131   2              // --- Action 2: Flush Button Pressed ---
+ 132   2              if (KEY_FLUSH == 0) {
+ 133   3                  EX0 = 0; EX1 = 0; 
+ 134   3                  Delay_ms(20); 
+ 135   3                  if (KEY_FLUSH == 0) {
+ 136   4                      Send_IR_Raw(ir_data_flush, 75); // Send FLUSH array
+ 137   4                      while(KEY_FLUSH == 0); 
+ 138   4                      Delay_ms(20); 
+ 139   4                  }
+ 140   3                  IE0 = 0; IE1 = 0; 
+ 141   3                  EX0 = 1; EX1 = 1; 
+ 142   3              }
+ 143   2              
+ 144   2              // Sleep Mode (MCU wakes up if EITHER INT0 or INT1 is triggered)
+ 145   2              PCON = 0x02; 
+ 146   2              
+ 147   2              _nop_();
+ 148   2              _nop_();
+ 149   2          }
+ 150   1      }
+ 151          
+ 152          // ISR for INT0 (Open Button Wake-up)
+ 153          void INT0_Isr() interrupt 0 {}
+ 154          
+ 155          // ISR for INT1 (Flush Button Wake-up)
+ 156          void INT1_Isr() interrupt 2 {}
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    305    ----
+   CONSTANT SIZE    =    300    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----       6
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,69 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    02/14/2026  19:28:35  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+E:\STC_MCU\KEIL_C51\C51\BIN\BL51.EXE .\Objects\a.obj, .\Objects\STARTUP.obj TO .\Objects\toilet_remote PRINT (.\Listings
+>> \toilet_remote.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\a.obj (A)
+  .\Objects\STARTUP.obj (?C_STARTUP)
+
+
+LINK MAP OF MODULE:  .\Objects\toilet_remote (A)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0006H     UNIT         _DATA_GROUP_
+            IDATA   000EH     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+            CODE    0006H     000CH     UNIT         ?C_C51STARTUP
+            CODE    0012H     0001H     UNIT         ?PR?INT0_ISR?A
+            CODE    0013H     0003H     ABSOLUTE     
+            CODE    0016H     012CH     UNIT         ?CO?A
+            CODE    0142H     0060H     UNIT         ?PR?MAIN?A
+            CODE    01A2H     0053H     UNIT         ?PR?_SEND_IR_RAW?A
+            CODE    01F5H     0044H     UNIT         ?PR?PWM_INIT?A
+            CODE    0239H     0023H     UNIT         ?PR?_DELAY_MS?A
+            CODE    025CH     0015H     UNIT         ?PR?_DELAY_US?A
+            CODE    0271H     0001H     UNIT         ?PR?INT1_ISR?A
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\toilet_remote (A)
+
+
+SEGMENT                          DATA_GROUP 
+  +--> CALLED SEGMENT          START    LENGTH
+----------------------------------------------
+?C_C51STARTUP                  -----    -----
+  +--> ?PR?MAIN?A
+
+?PR?MAIN?A                     -----    -----
+  +--> ?PR?PWM_INIT?A
+  +--> ?PR?_DELAY_MS?A
+  +--> ?CO?A
+  +--> ?PR?_SEND_IR_RAW?A
+
+?PR?_DELAY_MS?A                -----    -----
+  +--> ?PR?_DELAY_US?A
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  02/14/2026  19:28:35  PAGE 2
+
+
+?PR?_SEND_IR_RAW?A             0008H    0006H
+  +--> ?PR?_DELAY_US?A
+
+Program Size: data=15.0 xdata=0 code=626
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

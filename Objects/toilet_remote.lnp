@@ -1,0 +1,4 @@
+".\Objects\a.obj",
+".\Objects\STARTUP.obj" 
+TO ".\Objects\toilet_remote" 
+PRINT(".\Listings\toilet_remote.m51") RAMSIZE(256) 
